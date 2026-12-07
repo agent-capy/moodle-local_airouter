@@ -34,6 +34,21 @@ namespace local_airouter\setup;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class placement_check {
+    /** @var string The placement is switched off. */
+    public const PLACEMENT_OFF = 'placementoff';
+
+    /** @var string The placement does not offer the action. */
+    public const NOT_OFFERED = 'notoffered';
+
+    /** @var string The person lacks the placement's capability for the action there. */
+    public const NO_CAPABILITY = 'nocapability';
+
+    /** @var string No provider is set up for the action. */
+    public const NO_PROVIDER = 'noprovider';
+
+    /** @var string The placement has the action switched off. */
+    public const ACTION_OFF = 'actionoff';
+
     /**
      * Why the button would not be shown, or nothing when it would.
      *
@@ -41,32 +56,63 @@ final class placement_check {
      * @param string $actionclass The action.
      * @param \context $context Where the person would be.
      * @param int $userid The person.
-     * @return string[] Reasons, in words; empty when the button would be shown.
+     * @return string[] Reasons, in words for an administrator; empty when the button would be shown.
      */
     public static function reasons(string $placement, string $actionclass, \context $context, int $userid): array {
+        return array_map(
+            static fn(string $problem): string => $problem === self::NO_CAPABILITY
+                ? get_string('ruletest:button:nocapability', 'local_airouter', self::capability($placement, $actionclass))
+                : get_string('ruletest:button:' . $problem, 'local_airouter'),
+            self::problems($placement, $actionclass, $context, $userid),
+        );
+    }
+
+    /**
+     * The same answer, as constants, for a screen that puts it in its own words.
+     *
+     * @param string $placement The placement component, such as aiplacement_editor.
+     * @param string $actionclass The action.
+     * @param \context $context Where the person would be.
+     * @param int $userid The person.
+     * @return string[] Some of the constants above; empty when the button would be shown.
+     */
+    public static function problems(string $placement, string $actionclass, \context $context, int $userid): array {
         [$type, $name] = \core_component::normalize_component($placement);
         $plugininfo = \core_plugin_manager::resolve_plugininfo_class($type);
         if (!$plugininfo::is_plugin_enabled($name)) {
-            return [get_string('ruletest:button:placementoff', 'local_airouter')];
+            return [self::PLACEMENT_OFF];
         }
 
-        $capability = "{$type}/{$name}:" . $actionclass::get_basename();
+        $capability = self::capability($placement, $actionclass);
         if (!get_capability_info($capability)) {
-            return [get_string('ruletest:button:notoffered', 'local_airouter')];
+            return [self::NOT_OFFERED];
         }
 
         $manager = \core\di::get(\core_ai\manager::class);
-        $reasons = [];
+        $problems = [];
         if (!has_capability($capability, $context, $userid)) {
-            $reasons[] = get_string('ruletest:button:nocapability', 'local_airouter', $capability);
+            $problems[] = self::NO_CAPABILITY;
         }
         if (!$manager->is_action_available($actionclass)) {
-            $reasons[] = get_string('ruletest:button:noprovider', 'local_airouter');
+            $problems[] = self::NO_PROVIDER;
         }
         if (!$manager->is_action_enabled($placement, $actionclass)) {
-            $reasons[] = get_string('ruletest:button:actionoff', 'local_airouter');
+            $problems[] = self::ACTION_OFF;
         }
 
-        return $reasons;
+        return $problems;
+    }
+
+    /**
+     * The capability a placement asks for before it offers an action.
+     *
+     * @param string $placement The placement component.
+     * @param string $actionclass The action.
+     * @return string The capability name.
+     */
+    protected static function capability(string $placement, string $actionclass): string {
+        [$type, $name] = \core_component::normalize_component($placement);
+
+        return "{$type}/{$name}:" . $actionclass::get_basename();
     }
 }

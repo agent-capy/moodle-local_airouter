@@ -48,6 +48,24 @@ final class upgrade_test extends \advanced_testcase {
     }
 
     /**
+     * The version the last upgrade step records.
+     *
+     * Not the version on disk: a release that changes nothing in the database has no
+     * step of its own, and Moodle records its version once the steps have run.
+     *
+     * @return int The version.
+     */
+    private static function last_step(): int {
+        preg_match_all(
+            "~upgrade_plugin_savepoint\\(true, (\\d+), 'local', 'airouter'\\)~",
+            file_get_contents(__DIR__ . '/../db/upgrade.php'),
+            $matches,
+        );
+
+        return max(array_map('intval', $matches[1]));
+    }
+
+    /**
      * A provider instance row, as core stored it.
      *
      * @param string $class The provider class it names.
@@ -100,11 +118,8 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('ai_providers', ['id' => $router]));
         $this->assertTrue($DB->record_exists('ai_providers', ['id' => $other]));
         $this->assertSame(",{$other}", get_config('core_ai', 'provider_order'));
-        // Every later step ran too, so the version is the one on disk.
-        $this->assertSame(
-            (string) \core_plugin_manager::instance()->get_plugin_info('local_airouter')->versiondisk,
-            get_config('local_airouter', 'version'),
-        );
+        // Every later step ran too, so the version is the last one the steps record.
+        $this->assertSame((string) self::last_step(), get_config('local_airouter', 'version'));
     }
 
     public function test_a_router_without_a_default_target_leaves_none_behind(): void {

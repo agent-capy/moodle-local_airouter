@@ -124,6 +124,15 @@ if ($ADMIN->fulltree) {
             [0 => get_string('choosedots')] + $targets,
         ));
     }
+
+    // Off by default. Where requests go is told by the names the administrator gave the
+    // providers, and whether people are told that is the site's decision.
+    $policy->add(new admin_setting_configcheckbox(
+        'local_airouter/' . \local_airouter\preview\route_access::SETTING,
+        get_string('showroutes', 'local_airouter'),
+        get_string('showroutes_help', 'local_airouter'),
+        0,
+    ));
 }
 
 // The setup page comes first: it is where somebody setting the router up starts, and

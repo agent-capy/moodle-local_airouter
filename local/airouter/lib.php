@@ -95,11 +95,15 @@ function local_airouter_extend_navigation_course(
 }
 
 /**
- * Put a person's own keys on their profile page.
+ * Put a person's own keys, and where their requests go, on their profile page.
  *
- * Offered to everybody the site's policy admits, and to anybody who already has a key,
- * so that a policy tightened afterwards never leaves somebody unable to reach a key of
- * theirs the site is still holding.
+ * The keys are offered to everybody the site's policy admits, and to anybody who already
+ * has a key, so that a policy tightened afterwards never leaves somebody unable to reach
+ * a key of theirs the site is still holding.
+ *
+ * Where their requests go is offered once the site shows it, to somebody who may see it
+ * in the course the profile is viewed in or, on their own profile, in any course they
+ * are enrolled in.
  *
  * @param core_user\output\myprofile\tree $tree The profile tree being built.
  * @param stdClass $user The user whose profile it is.
@@ -114,9 +118,10 @@ function local_airouter_myprofile_navigation(
 ): void {
     global $DB;
 
-    unset($course);
     // Somebody else's keys are nobody's business, including an administrator's: there is
     // nothing to see that would help, and the screen exists to register and remove them.
+    // The same goes for where somebody else's requests go, which depends on their roles
+    // and their keys.
     if (!$iscurrentuser) {
         return;
     }
@@ -126,15 +131,33 @@ function local_airouter_myprofile_navigation(
         'scope' => \local_airouter\key::SCOPE_USER,
         'scopeid' => $user->id,
     ]);
-    if (!$eligible && !$has) {
-        return;
+    if ($eligible || $has) {
+        $tree->add_node(new core_user\output\myprofile\node(
+            'miscellaneous',
+            'local_airouter_keys',
+            get_string('keys:heading', 'local_airouter'),
+            null,
+            new moodle_url('/local/airouter/keys.php'),
+        ));
     }
 
-    $tree->add_node(new core_user\output\myprofile\node(
-        'miscellaneous',
-        'local_airouter_keys',
-        get_string('keys:heading', 'local_airouter'),
-        null,
-        new moodle_url('/local/airouter/keys.php'),
-    ));
+    $courseid = $course === null ? 0 : (int) $course->id;
+    if ($courseid > 0 && $courseid !== (int) SITEID) {
+        $routesurl = \local_airouter\preview\route_access::can_view($courseid, (int) $user->id)
+            ? new moodle_url('/local/airouter/myroutes.php', ['courseid' => $courseid])
+            : null;
+    } else {
+        $routesurl = \local_airouter\preview\route_access::get_courses((int) $user->id) !== []
+            ? new moodle_url('/local/airouter/myroutes.php')
+            : null;
+    }
+    if ($routesurl !== null) {
+        $tree->add_node(new core_user\output\myprofile\node(
+            'miscellaneous',
+            'local_airouter_routes',
+            get_string('routes:heading', 'local_airouter'),
+            null,
+            $routesurl,
+        ));
+    }
 }

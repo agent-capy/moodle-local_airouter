@@ -55,6 +55,14 @@ independent review of the same code.
   says so: it does not claim that a request will be answered. Whether a request reaches
   the router and whether the router has somewhere to send it used to be one check, and
   the first was being read as the second.
+- *Where my AI requests go*, linked from a person's own profile: for each action
+  Moodle's placements offer in a course, the provider and the model their request would
+  be sent to, whose key would pay, and where it would go next if that provider failed.
+  It is worked out by the resolver a request uses, so a rule for the course, a course
+  key, the person's own key and the model they chose for it are all taken into account.
+  Off until the site turns on *Show people where their AI requests go*; who may see it
+  is the new capability `local/airouter:viewownroutes`, which teachers and managers
+  have by default.
 
 ### Changed
 

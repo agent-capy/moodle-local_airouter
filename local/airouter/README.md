@@ -53,6 +53,9 @@ reference).
 
 - **Budget notices** — a daily task tells the people the matching report would admit, and the
   course or person a budget is about, when one has been reached
+- **Where my AI requests go** — once the site turns it on, teachers can see, course by
+  course, which provider and which model their own requests would be sent to and whose
+  key would pay
 
 ## Settings
 
@@ -421,6 +424,42 @@ stands without seeing what the site pays.
 the spending falls back below it, so a calendar budget speaks at most once a month
 without anything here having to know what a month is. A rolling budget speaks again only
 if it eases off and climbs back.
+
+### Showing people where their requests go
+
+A teacher otherwise has no way to tell which provider, which model and whose key a press
+of the button would use. The site's default decides, unless a rule sends the course
+somewhere else or a key the course or the teacher brought takes over, and only the
+router knows which of those wins. *Where my AI requests go* asks it.
+
+- **Off by default.** Turn on *Show people where their AI requests go* on the *Routing
+  policy* page. Providers are shown by the names they have been given on the site, so
+  whether people see them is the site's decision.
+- **Who sees it** is decided by `local/airouter:viewownroutes`, held in a course.
+  Editing teachers, non-editing teachers and managers have it by default; give it to a
+  role to let learners see it too.
+- **Where.** A link on the person's own profile, under *Miscellaneous*. From a course
+  profile the page opens on that course; otherwise the person picks one of the courses
+  they are enrolled in.
+- **What it shows.** For each action Moodle's placements offer (the editor's text and
+  image generation, course assist's summarise and explain): the provider, the model,
+  whose key pays (the site's, the course's or the person's own), and where the request
+  would go next if that provider failed. When the router does not handle the action,
+  Moodle's own provider order is shown instead, on the site's key. When the person
+  would not be offered the action, or the request would not be answered, the reason is
+  shown instead.
+- **How it is worked out.** By the same resolver a request uses, for that person, in
+  that course, from that placement, with an empty text: the same rules, the same keys,
+  the model the owner of a brought key chose. Nothing is sent and nothing is written.
+  It is what the settings say now: where a budget or the length of the text could send
+  a request elsewhere, the page says so, and whether a provider accepts a brought key is
+  only known when the key is used. A brought key the provider turns down ends the
+  request, as it does on a real request: the providers listed after it are tried only
+  when it fails some other way, and the page says so on that row.
+- **Only the person's own.** Somebody else's routes are not shown, an administrator's
+  view included; the rule tester answers that question for administrators.
+- Actions that carry a file (`local_aimedia`'s describe image and transcribe audio) are
+  not listed yet: standing in for them would write a file in the course.
 
 ## Usage history
 

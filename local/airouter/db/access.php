@@ -64,4 +64,18 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+
+    // Seeing, for one's own requests in a course, which provider and which model they go
+    // to and whose key pays. Nothing about anybody else is shown, and nothing at all until
+    // the site turns the page on. Given to those who teach by default; a site that wants
+    // learners to see it too gives it to them in a role.
+    'local/airouter:viewownroutes' => [
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => [
+            'editingteacher' => CAP_ALLOW,
+            'teacher' => CAP_ALLOW,
+            'manager' => CAP_ALLOW,
+        ],
+    ],
 ];
