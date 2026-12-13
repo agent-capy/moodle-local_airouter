@@ -44,6 +44,7 @@ final class price_test extends \advanced_testcase {
      * @param float|null $completion Per million generated tokens.
      * @param int $timefrom When the rate took effect.
      * @param float|null $image Per image.
+     * @param string $currency The currency the rate is given in.
      * @return price The saved rate.
      */
     protected function add(

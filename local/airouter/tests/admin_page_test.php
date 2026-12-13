@@ -16,7 +16,6 @@
 
 namespace local_airouter;
 
-
 /**
  * Tests for how the pages this plugin adds are set up.
  *

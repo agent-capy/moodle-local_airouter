@@ -17,6 +17,7 @@
 namespace local_airouter;
 
 use local_airouter\record\usage_recorder;
+
 /**
  * Tests for what happens to a course's key when the course is deleted.
  *

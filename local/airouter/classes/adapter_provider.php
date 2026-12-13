@@ -49,6 +49,8 @@ final class adapter_provider extends provider {
      * @param string[]|null $managedactions A policy to build it from instead of the
      *                                      saved one, for asking what a policy the
      *                                      site is about to save would do.
+     * @param request_policy|null $policy The settings this request began with, or
+     *                                    null to read the site's saved settings.
      * @return self An instance for this request. It is not stored anywhere.
      */
     public static function create(?array $managedactions = null, ?request_policy $policy = null): self {
@@ -74,6 +76,8 @@ final class adapter_provider extends provider {
      * changed while a request is in flight does not decide half of it. The next
      * request picks the change up.
      *
+     * @param request_policy|null $policy The settings this request began with, or
+     *                                    null to read the site's saved settings.
      * @return array The settings, in the shape the provider expects.
      */
     private static function policy_settings(?request_policy $policy): array {

@@ -16,7 +16,6 @@
 
 namespace local_airouter;
 
-
 /**
  * Tests for the router's place in the site administration tree.
  *

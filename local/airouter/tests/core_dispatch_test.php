@@ -113,6 +113,7 @@ final class core_dispatch_test extends \advanced_testcase {
      *
      * @param int $targetid Where the rule delegates.
      * @param int $allowance How many requests the site may make.
+     * @param string $direction Whether the rule wants room left or the limit passed.
      */
     protected function add_budget_rule(
         int $targetid,

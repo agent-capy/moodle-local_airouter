@@ -517,6 +517,7 @@ class budget_notifier {
      * that has given the role to nobody in particular, which is most sites, a notice
      * built from that list alone would go nowhere at all.
      *
+     * @param string $kind What the limit is about, one of the KIND_ constants.
      * @return \stdClass[] The users, keyed by id.
      */
     protected function get_watchers(string $kind): array {
