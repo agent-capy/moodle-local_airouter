@@ -6,6 +6,6 @@
  * supports 5.0 as its floor, so it sets the same value itself: on a core that
  * already sets it, this changes nothing.
  */
-.aiprovider-router-filters .singleselect form {
+.local-airouter-filters .singleselect form {
     gap: 0.5rem;
 }

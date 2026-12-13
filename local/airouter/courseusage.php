@@ -75,7 +75,7 @@ foreach ($periods as $period) {
 }
 // Spaced the same way as the other two report screens. A single_select carries no
 // margin of its own, so without this it touches whatever follows it.
-echo html_writer::start_div('d-flex flex-wrap align-items-center gap-3 mb-3 aiprovider-router-filters');
+echo html_writer::start_div('d-flex flex-wrap align-items-center gap-3 mb-3 local-airouter-filters');
 echo $OUTPUT->single_select($url, 'days', $options, $days, null, null, [
     'label' => get_string('usage:period', 'local_airouter'),
 ]);
