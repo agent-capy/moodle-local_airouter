@@ -4,19 +4,6 @@ A *router* for the Moodle AI subsystem: instead of talking to a model itself, it
 decides — per request — which configured AI provider should handle the call, and
 delegates to it.
 
-> **Upgrading from an earlier build.** Earlier builds came as two plugins: this one
-> and a connector, `aiprovider_router`, at `ai/provider/router`. The connector is no
-> longer used. Upgrading this plugin carries the router provider instance's settings
-> over to the Routing policy page — the default delegation target, what happens when no
-> rule matches, and the actions the instance was enabled for, which become actions
-> routed through the AI Router — and then deletes the instance.
->
-> Once the upgrade has run, uninstall **AI Router** (`aiprovider_router`) under
-> *Site administration → Plugins → Plugins overview*, or with
-> `php admin/cli/uninstall_plugins.php --plugins=aiprovider_router --run`, and delete
-> its directory. ⚠ **Upgrade first.** Uninstalling the connector deletes the instance,
-> and with it the settings the upgrade would have carried over.
-
 > **Status: beta, 0.1.0.** Everything described below is implemented and covered by
 > tests, and CI runs the suite against Moodle 5.0, 5.1, 5.2 and 5.3 on PHP 8.3 and 8.4. It
 > has not yet been run on a site that is not the author's, so please try it on a test
@@ -1207,9 +1194,6 @@ goes depends on the release, because the web root moved under `public/` in 5.1:
 > Moodle caches the list of present plugins, so if you copy the files with `rsync` or
 > similar, run `php admin/cli/purge_caches.php` **before** the upgrade — otherwise Moodle
 > will not detect the new plugin.
-
-A site that has the connector `aiprovider_router` from an earlier build: see
-*Upgrading from an earlier build* at the top of this page.
 
 ## License
 

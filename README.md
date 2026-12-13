@@ -10,10 +10,6 @@ is recorded, reported and capped.
 | --- | --- | --- |
 | `local_airouter` | [`local/airouter`](local/airouter) | The plugin. Rules, budgets, monitoring, keys people bring, and the settings pages. **Start here:** [its README](local/airouter/README.md) documents the whole thing. |
 
-Earlier builds also shipped a connector, `aiprovider_router`, at `ai/provider/router`.
-It is no longer used. The plugin README says how to move a site off it: upgrade
-`local_airouter` first, then uninstall the connector.
-
 ## Licence
 
 GPL v3 or later. See [LICENSE](LICENSE).

@@ -117,8 +117,7 @@ final class adapter_provider_test extends \advanced_testcase {
 
     public function test_the_router_is_not_something_a_site_creates(): void {
         // The other half of P-1. The AI provider screen offers exactly the installed
-        // aiprovider plugins, so the only thing this plugin could ever contribute to that
-        // list was its companion plugin, aiprovider_router. That plugin is gone, and no
+        // aiprovider plugins. This plugin is a local plugin and installs none, so no
         // arrangement of settings, and nothing about the adapter, can put the router
         // there.
         $creatable = \core_plugin_manager::instance()->get_plugins_of_type('aiprovider');

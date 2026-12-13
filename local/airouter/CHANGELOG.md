@@ -82,28 +82,22 @@ independent review of the same code.
   same setting decides where a site-paid request goes when its target fails, and where
   a request a budget turned away goes. The help for the routing switch says that
   switching it off does not switch AI off.
-- **The plugin has moved.** What was `aiprovider_router` is now `local_airouter`,
-  installed at `local/airouter`. Moodle never reads an `aiprovider` plugin's
-  `settings.php`, so a router that kept its rules and budgets there could not have a
-  page in the administration tree at all - every one of its screens had to be reached
-  from the provider's own settings form instead.
+- **The plugin has moved.** It is now a local plugin, `local_airouter`, installed at
+  `local/airouter`, rather than an AI provider plugin. Moodle never reads an
+  `aiprovider` plugin's `settings.php`, so a router that kept its rules and budgets
+  there could not have a page in the administration tree at all - every one of its
+  screens had to be reached from the provider's own settings form instead.
   - The database tables, capabilities and language strings are renamed to match. There
-    is no upgrade path from a release of `aiprovider_router`: nothing has been
-    released, so the plugin installs fresh.
+    is no upgrade path from 0.1.0: nothing has been released, so the plugin installs
+    fresh.
   - The development-only upgrade steps that carried an unreleased schema forward, and
     the code that existed only to support them, are removed with it.
 
 ### Removed
 
-- **The connector `aiprovider_router`.** For a while the plugin came as two components:
-  this one, and a connector at `ai/provider/router` that let the router be a provider
-  instance in the site order. With actions placed under the router, nothing reaches it
-  that way any more, and an AI Router offered as a provider type only got in the way.
-  - A site that had a router provider instance keeps its settings: the upgrade copies
-    the default delegation target, what happens when no rule matches and the actions
-    the instance was enabled for onto the Routing policy page, then deletes the
-    instance and its place in the provider order. Uninstall the connector afterwards,
-    not before, or the instance is gone before its settings can be copied.
+- **The router as a provider instance in the site order.** With actions placed under
+  the router, nothing reaches it that way any more, and an AI Router offered as a
+  provider type only got in the way.
   - Everything that existed only because the router was a provider in the order goes
     with it: the operating mode, *Make refusals final*, the *AI provider order* page,
     the status checks about the router's place in the order, its number of instances
