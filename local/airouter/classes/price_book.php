@@ -29,6 +29,13 @@ use local_airouter\record\usage_recorder;
  * the provider as a whole. Where neither exists the request has no cost recorded at
  * all, rather than a cost of zero.
  *
+ * Between the two sits the model's name without a date. Some providers answer with a
+ * dated version of the model they were asked for -- asked for gpt-4o-mini, OpenAI
+ * reports gpt-4o-mini-2024-07-18 -- and a site enters its rates under the name it
+ * configured. Unless the site has switched that off, a reported name ending in a date
+ * that has no rate of its own is priced at the rate for the same name without the
+ * date. A rate entered for the dated name still comes first.
+ *
  * Currency belongs to the provider, not to the site. Each rate carries the currency
  * its provider bills in, a cost is recorded in the currency of the rate that produced
  * it, and nothing converts between currencies: picking exchange rates would mean
@@ -47,6 +54,18 @@ use local_airouter\record\usage_recorder;
 class price_book {
     /** @var string What the old ledger falls back to when the rates do not name one currency. */
     public const DEFAULT_CURRENCY = 'USD';
+
+    /** @var string The setting that says whether a dated model name finds its undated rate. */
+    public const SETTING_MATCH_UNDATED = 'matchundated';
+
+    /**
+     * A date at the end of a model name: 2024-07-18 as OpenAI writes it, or 20250929
+     * as Anthropic does. Only this century, so that a name merely ending in a long
+     * number is left as it is.
+     *
+     * @var string
+     */
+    protected const DATE_SUFFIX = '/^(.+)-(?:20\d{2}-\d{2}-\d{2}|20\d{6})$/';
 
     /**
      * Constructor.
@@ -71,25 +90,59 @@ class price_book {
         if ($provider === '') {
             return null;
         }
-        // The model's own rates and the provider-wide ones, in one statement: this is
-        // asked on the path of every call. The model's own newest rate in force wins;
-        // the provider-wide one is only for a model with none of its own.
+        // Every name that could cover the model, in one statement: this is asked on the
+        // path of every call. In order of preference: the name the target reported, the
+        // same name without its date, and the provider-wide rate. Within each name the
+        // newest rate in force wins.
         $model = (string) $model;
+        $undated = $this->matches_undated() ? self::undated($model) : null;
+        $names = array_values(array_unique(array_filter(
+            [$model, $undated, ''],
+            static fn(?string $name): bool => $name !== null,
+        )));
+        [$insql, $params] = $this->db->get_in_or_equal($names, SQL_PARAMS_NAMED, 'model');
         $records = $this->db->get_records_select(
             price::TABLE,
-            'provider = :provider AND (model = :model OR model = :anymodel) AND timefrom <= :when',
-            ['provider' => $provider, 'model' => $model, 'anymodel' => '', 'when' => $when],
+            "provider = :provider AND model {$insql} AND timefrom <= :when",
+            ['provider' => $provider, 'when' => $when] + $params,
             'timefrom DESC, id DESC',
         );
-        $fallback = null;
+        $newest = [];
         foreach ($records as $record) {
-            if ((string) $record->model === $model) {
-                return new price(0, $record);
+            $newest[(string) $record->model] ??= $record;
+        }
+        foreach ($names as $name) {
+            if (isset($newest[$name])) {
+                return new price(0, $newest[$name]);
             }
-            $fallback ??= $record;
         }
 
-        return $fallback === null ? null : new price(0, $fallback);
+        return null;
+    }
+
+    /**
+     * Whether a dated model name with no rate of its own is priced at its undated rate.
+     *
+     * On unless the site has switched it off: a site that has never looked at the
+     * setting is the one most likely to have entered its rates under the names it
+     * configured.
+     *
+     * @return bool True when it is.
+     */
+    public function matches_undated(): bool {
+        $setting = get_config('local_airouter', self::SETTING_MATCH_UNDATED);
+
+        return $setting === false || (bool) $setting;
+    }
+
+    /**
+     * A model name without the date at its end.
+     *
+     * @param string $model The model name as reported.
+     * @return string|null The name without its date, or null when it does not end in one.
+     */
+    public static function undated(string $model): ?string {
+        return preg_match(self::DATE_SUFFIX, $model, $matches) ? $matches[1] : null;
     }
 
     /**

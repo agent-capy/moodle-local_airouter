@@ -95,6 +95,106 @@ final class price_test extends \advanced_testcase {
         $this->assertSame('', $found?->get('model'));
     }
 
+    public function test_a_dated_name_finds_the_rate_entered_without_the_date(): void {
+        global $DB;
+        // Asked for gpt-4o-mini, OpenAI reports gpt-4o-mini-2024-07-18, and the site
+        // entered its rate under the name it configured. Found on a real site.
+        $this->add('aiprovider_openai', '', 1.0, 1.0);
+        $this->add('aiprovider_openai', 'gpt-4o-mini', 0.15, 0.6);
+
+        $found = (new price_book($DB))->find('aiprovider_openai', 'gpt-4o-mini-2024-07-18', time());
+
+        $this->assertSame('gpt-4o-mini', $found?->get('model'));
+    }
+
+    public function test_a_rate_for_the_dated_name_itself_comes_first(): void {
+        global $DB;
+        $this->add('aiprovider_openai', 'gpt-4o-mini', 0.15, 0.6);
+        $this->add('aiprovider_openai', 'gpt-4o-mini-2024-07-18', 0.2, 0.8);
+
+        $found = (new price_book($DB))->find('aiprovider_openai', 'gpt-4o-mini-2024-07-18', time());
+
+        $this->assertSame('gpt-4o-mini-2024-07-18', $found?->get('model'));
+    }
+
+    public function test_a_dated_name_with_no_undated_rate_still_falls_back_to_the_provider(): void {
+        global $DB;
+        $this->add('aiprovider_openai', '', 1.0, 1.0);
+        $this->add('aiprovider_openai', 'gpt-4.1-mini', 0.4, 1.6);
+
+        $found = (new price_book($DB))->find('aiprovider_openai', 'gpt-4o-mini-2024-07-18', time());
+
+        $this->assertSame('', $found?->get('model'));
+    }
+
+    public function test_the_undated_rate_in_force_at_the_time_is_the_one_used(): void {
+        global $DB;
+        $this->add('aiprovider_anthropic', 'claude-sonnet-4-5', 3.0, 15.0, 1000);
+        $this->add('aiprovider_anthropic', 'claude-sonnet-4-5', 4.0, 20.0, 5000);
+        $book = new price_book($DB);
+        $reported = 'claude-sonnet-4-5-20250929';
+
+        $this->assertNull($book->find('aiprovider_anthropic', $reported, 999));
+        $this->assertEquals(3.0, $book->find('aiprovider_anthropic', $reported, 4999)?->get('promptrate'));
+        $this->assertEquals(4.0, $book->find('aiprovider_anthropic', $reported, 5000)?->get('promptrate'));
+    }
+
+    public function test_matching_the_undated_name_can_be_switched_off(): void {
+        global $DB;
+        $this->add('aiprovider_openai', 'gpt-4o-mini', 0.15, 0.6);
+        set_config(price_book::SETTING_MATCH_UNDATED, 0, 'local_airouter');
+        $book = new price_book($DB);
+
+        $this->assertFalse($book->matches_undated());
+        $this->assertNull($book->find('aiprovider_openai', 'gpt-4o-mini-2024-07-18', time()));
+        // Only the date-stripping is switched off. The exact name is still found.
+        $this->assertSame('gpt-4o-mini', $book->find('aiprovider_openai', 'gpt-4o-mini', time())?->get('model'));
+
+        // Switched off, the provider-wide rate is what a dated name falls back to.
+        $this->add('aiprovider_openai', '', 1.0, 1.0);
+        $this->assertSame('', $book->find('aiprovider_openai', 'gpt-4o-mini-2024-07-18', time())?->get('model'));
+    }
+
+    public function test_matching_the_undated_name_is_on_until_the_site_says_otherwise(): void {
+        global $DB;
+        unset_config(price_book::SETTING_MATCH_UNDATED, 'local_airouter');
+        $this->assertTrue((new price_book($DB))->matches_undated());
+
+        set_config(price_book::SETTING_MATCH_UNDATED, 1, 'local_airouter');
+        $this->assertTrue((new price_book($DB))->matches_undated());
+
+        set_config(price_book::SETTING_MATCH_UNDATED, 0, 'local_airouter');
+        $this->assertFalse((new price_book($DB))->matches_undated());
+    }
+
+    /**
+     * Model names, and what is left of each once a date at its end is taken off.
+     *
+     * A name is only shortened when what is taken off is a date. A variant of a model
+     * is a different model with a different price, and taking off anything else would
+     * price it as the model it was derived from.
+     *
+     * @return array<string, array{string, ?string}> The name, and the name without its date.
+     */
+    public static function model_names(): array {
+        return [
+            'OpenAI snapshot' => ['gpt-4o-mini-2024-07-18', 'gpt-4o-mini'],
+            'Anthropic snapshot' => ['claude-sonnet-4-5-20250929', 'claude-sonnet-4-5'],
+            'no date' => ['gpt-4o-mini', null],
+            'a variant, not a date' => ['gpt-4o-mini-tts', null],
+            'a year and a month' => ['mistral-large-2411', null],
+            'a number that is not a date of this century' => ['model-19991231', null],
+            'a date in the middle' => ['gpt-4o-2024-08-06-preview', null],
+            'nothing before the date' => ['2024-07-18', null],
+            'nothing at all' => ['', null],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('model_names')]
+    public function test_only_a_date_at_the_end_is_taken_off(string $model, ?string $undated): void {
+        $this->assertSame($undated, price_book::undated($model));
+    }
+
     public function test_the_rate_in_force_at_the_time_is_the_one_used(): void {
         global $DB;
         $this->add('aiprovider_openai', 'gpt-x', 1.0, 1.0, 1000);

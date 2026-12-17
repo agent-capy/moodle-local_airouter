@@ -63,6 +63,12 @@ independent review of the same code.
   Off until the site turns on *Show people where their AI requests go*; who may see it
   is the new capability `local/airouter:viewownroutes`, which teachers and managers
   have by default.
+- **A dated model name is priced at its undated rate.** Asked for `gpt-4o-mini`, OpenAI
+  reports `gpt-4o-mini-2024-07-18`, so a rate entered under the configured name never
+  matched: its requests had no cost, a budget in money could not be measured, and a limit
+  on somebody's own key did not hold. A reported name ending in a date that has no rate of
+  its own now finds the rate for the same name without the date, before the provider-wide
+  rate. On by default; *Matching rates to models* on the rates page switches it off.
 
 ### Changed
 

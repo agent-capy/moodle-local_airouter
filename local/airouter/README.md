@@ -687,6 +687,18 @@ it was made and keeps that figure, so adding a rate today leaves last month's nu
 they were. A request no rate covers is recorded **without a cost** rather than with a cost
 of zero, which would say it was free.
 
+**Dated model names.** A rate is looked up by the model name the provider reports, which
+is not always the name you configured: asked for `gpt-4o-mini`, OpenAI answers as
+`gpt-4o-mini-2024-07-18`, and that is the name the monitor shows. By default, a reported
+name that ends in a date (`2024-07-18` or `20240718`) and has no rate of its own is priced
+at the rate for the same name without the date, so a rate entered as `gpt-4o-mini` covers
+it. A rate entered for the dated name itself still comes first, and the provider-wide rate
+is tried last. *Matching rates to models*, on the same page, switches this off for a site
+that wants each dated version priced only where it has entered one. Only a date is taken
+off: `gpt-4o-mini-tts` and `mistral-large-2411` are other models and keep their own names.
+Costs are worked out when a request is recorded, so switching it does not reprice requests
+already recorded.
+
 #### Providers that cost nothing
 
 A model you run yourself has no bill to estimate, and there is a right way to say so:

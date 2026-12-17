@@ -31,6 +31,7 @@ require_once(__DIR__ . '/lib.php');
 
 use local_airouter\admin_page;
 use local_airouter\form\price_form;
+use local_airouter\form\rate_matching_form;
 use local_airouter\form\rate_settings_form;
 use local_airouter\price;
 use local_airouter\price_book;
@@ -129,6 +130,15 @@ if ($action === 'edit') {
     die;
 }
 
+$matching = new rate_matching_form($url);
+if ($data = $matching->get_data()) {
+    require_sesskey();
+    set_config(price_book::SETTING_MATCH_UNDATED, empty($data->matchundated) ? 0 : 1, 'local_airouter');
+
+    redirect($url, get_string('rates:saved', 'local_airouter'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+$matching->set_data((object) ['matchundated' => $book->matches_undated() ? 1 : 0]);
+
 $settings = new rate_settings_form($url);
 if ($data = $settings->get_data()) {
     require_sesskey();
@@ -208,6 +218,9 @@ echo $OUTPUT->single_button(
     get_string('rates:add', 'local_airouter'),
     'get',
 );
+
+echo $OUTPUT->heading(get_string('rates:matching', 'local_airouter'), 3);
+$matching->display();
 
 echo $OUTPUT->heading(get_string('rates:settings', 'local_airouter'), 3);
 $settings->display();
