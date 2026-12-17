@@ -761,8 +761,11 @@ Nothing is converted between currencies: choosing an exchange rate source, a mom
 a rounding rule would lay a second layer of error over a figure that is already an
 estimate. Figures from different providers are kept apart rather than added.
 
-The token estimation ratios are on the same page, since they are also rates an
-administrator maintains. Neither they nor the prices can change where a request goes.
+The token estimation ratios are on the same page, since they are also figures an
+administrator maintains. They cannot change where a request goes. The rates can, though
+only indirectly: a budget in money and a limit on somebody's own key are measured in the
+costs the rates produce, so a request with no cost satisfies such a budget neither way
+round and leaves such a limit unmeasured.
 
 ### How long the history is kept
 
@@ -1068,9 +1071,9 @@ rates the site has entered, so a site that has entered none measures nothing; a 
 condition treats that as a reason not to route, but a limit on somebody's own key treats
 it as a reason to carry on. The opposite would let a site's missing rates silently
 disable every key it holds. Spending recorded in a currency the limit is not written in
-counts as unmeasurable for the same reason: the limit is a figure in whatever the site
-currency is now, nothing here converts between currencies, and 1000 yen is neither above
-nor below a limit of 500 dollars. The key page shows the figure in the currency it was
+counts as unmeasurable for the same reason: the limit is a figure in the currency the
+provider's rates are in now, nothing here converts between currencies, and 1000 yen is
+neither above nor below a limit of 500 dollars. The key page shows the figure in the currency it was
 recorded in and leaves out the bar, rather than relabelling it as the current one.
 
 ⚠ The figures are what the site's rates say the requests would have cost, not what the
